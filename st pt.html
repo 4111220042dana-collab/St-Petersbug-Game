@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>St. Petersburg Paradox Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
+        .balance-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .balance-label {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .balance-amount {
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        .deposit-section {
+            margin-bottom: 25px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        input[type="number"] {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-deposit {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-deposit:hover {
+            background: #059669;
+            transform: translateY(-2px);
+        }
+
+        .btn-play {
+            width: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-size: 18px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .btn-play:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-play:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .game-info {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .info-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .info-label {
+            color: #666;
+        }
+
+        .info-value {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .result-section {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .result-section.show {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .result-details {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .result-payout {
+            font-size: 24px;
+            font-weight: bold;
+            color: #10b981;
+            margin-top: 10px;
+        }
+
+        .error-message {
+            background: #fee;
+            border: 2px solid #f44336;
+            color: #c62828;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: bold;
+            display: none;
+            margin-bottom: 20px;
+        }
+
+        .error-message.show {
+            display: block;
+            animation: shake 0.5s;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .coin {
+            width: 60px;
+            height: 60px;
+            margin: 15px auto;
+            background: #ffc107;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: bold;
+            border: 3px solid #ff9800;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>St. Petersburg Paradox</h1>
+        <p class="subtitle">Every win doubles the payout! First win: Rp2,000</p>
+
+        <div class="balance-section">
+            <div class="balance-label">Your Balance</div>
+            <div class="balance-amount" id="balance">Rp0</div>
+        </div>
+
+        <div class="error-message" id="errorMsg">
+            Not enough money, deposit more!
+        </div>
+
+        <div class="result-section" id="resultSection">
+            <div class="result-title">Game Result</div>
+            <div class="coin" id="coinDisplay">🪙</div>
+            <div class="result-details" id="resultDetails"></div>
+            <div class="result-payout" id="resultPayout"></div>
+        </div>
+
+        <div class="deposit-section">
+            <div class="input-group">
+                <input type="number" id="depositAmount" placeholder="Deposit amount (Rp)" min="0" step="1000">
+                <button class="btn-deposit" onclick="addDeposit()">Add Deposit</button>
+            </div>
+        </div>
+
+        <div class="game-info">
+            <div class="info-row">
+                <span class="info-label">Cost to Play:</span>
+                <span class="info-value" id="costDisplay">Rp10,000</span>
+            </div>
+            <div class="input-group" style="margin-top: 10px;">
+                <input type="number" id="costInput" placeholder="Set cost" min="1" step="1000" value="10000">
+                <button class="btn-deposit" onclick="setCost()">Set Cost</button>
+            </div>
+        </div>
+
+        <button class="btn-play" onclick="playGame()">FLIP COIN</button>
+
+        <div class="game-info">
+            <div class="info-row">
+                <span class="info-label">Games Played:</span>
+                <span class="info-value" id="gamesPlayed">0</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Total Wins:</span>
+                <span class="info-value" id="totalWins">Rp0</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Net Profit:</span>
+                <span class="info-value" id="netProfit">Rp0</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let balance = 0;
+        let costToPlay = 10000;
+        let gamesPlayed = 0;
+        let totalWins = 0;
+        let totalSpent = 0;
+
+        function formatRupiah(amount) {
+            return 'Rp' + amount.toLocaleString('id-ID');
+        }
+
+        function updateDisplay() {
+            document.getElementById('balance').textContent = formatRupiah(balance);
+            document.getElementById('costDisplay').textContent = formatRupiah(costToPlay);
+            document.getElementById('gamesPlayed').textContent = gamesPlayed;
+            document.getElementById('totalWins').textContent = formatRupiah(totalWins);
+            document.getElementById('netProfit').textContent = formatRupiah(totalWins - totalSpent);
+        }
+
+        function addDeposit() {
+            const depositInput = document.getElementById('depositAmount');
+            const amount = parseInt(depositInput.value);
+            
+            if (isNaN(amount) || amount <= 0) {
+                alert('Please enter a valid deposit amount');
+                return;
+            }
+
+            balance += amount;
+            depositInput.value = '';
+            updateDisplay();
+            hideError();
+        }
+
+        function setCost() {
+            const costInput = document.getElementById('costInput');
+            const newCost = parseInt(costInput.value);
+            
+            if (isNaN(newCost) || newCost <= 0) {
+                alert('Please enter a valid cost amount');
+                return;
+            }
+
+            costToPlay = newCost;
+            updateDisplay();
+        }
+
+        function showError() {
+            const errorMsg = document.getElementById('errorMsg');
+            errorMsg.classList.add('show');
+            setTimeout(() => {
+                errorMsg.classList.remove('show');
+            }, 3000);
+        }
+
+        function hideError() {
+            document.getElementById('errorMsg').classList.remove('show');
+        }
+
+        function playGame() {
+            if (balance < costToPlay) {
+                showError();
+                return;
+            }
+
+            hideError();
+            balance -= costToPlay;
+            totalSpent += costToPlay;
+            gamesPlayed++;
+
+            let currentPayout = 2000;
+            let flips = 0;
+            let won = false;
+
+            // Simulate coin flips
+            while (true) {
+                flips++;
+                const flip = Math.random() < 0.5 ? 'heads' : 'tails';
+                
+                if (flip === 'heads') {
+                    won = true;
+                    break;
+                }
+                
+                currentPayout *= 2;
+                
+                // Safety limit to prevent infinite loops
+                if (flips >= 20) break;
+            }
+
+            if (won) {
+                balance += currentPayout;
+                totalWins += currentPayout;
+            }
+
+            showResult(flips, won, currentPayout);
+            updateDisplay();
+        }
+
+        function showResult(flips, won, payout) {
+            const resultSection = document.getElementById('resultSection');
+            const coinDisplay = document.getElementById('coinDisplay');
+            const resultDetails = document.getElementById('resultDetails');
+            const resultPayout = document.getElementById('resultPayout');
+
+            if (won) {
+                coinDisplay.textContent = '👑';
+                resultDetails.textContent = `Flipped ${flips} time${flips > 1 ? 's' : ''} - Got HEADS!`;
+                resultPayout.textContent = `Won ${formatRupiah(payout)}`;
+                resultPayout.style.color = '#10b981';
+            } else {
+                coinDisplay.textContent = '💔';
+                resultDetails.textContent = `Flipped ${flips} times - All TAILS!`;
+                resultPayout.textContent = `Won ${formatRupiah(0)}`;
+                resultPayout.style.color = '#f44336';
+            }
+
+            resultSection.classList.add('show');
+            setTimeout(() => {
+                resultSection.classList.remove('show');
+            }, 5000);
+        }
+
+        updateDisplay();
+    </script>
+</body>
+</html>
